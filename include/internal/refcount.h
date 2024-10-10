@@ -48,19 +48,21 @@ static inline int CRYPTO_UP_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
  */
 static inline int CRYPTO_DOWN_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
 {
-    *ret = atomic_fetch_sub_explicit(&refcnt->val, 1, memory_order_relaxed) - 1;
-    if (*ret == 0)
-        atomic_thread_fence(memory_order_acquire);
+    // TODO(mbkkt) optimal is realease + acquire fence if *ret == 0,
+    // but tsan have false positive in such case 
+    // https://github.com/google/sanitizers/issues/1415
+    *ret = atomic_fetch_sub_explicit(&refcnt->val, 1, memory_order_acq_rel) - 1;
     return 1;
 }
 
 static inline int CRYPTO_GET_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
 {
-    *ret = atomic_load_explicit(&refcnt->val, memory_order_relaxed);
+    *ret = atomic_load_explicit(&refcnt->val, memory_order_acquire);
     return 1;
 }
 
 #  elif defined(__GNUC__) && defined(__ATOMIC_RELAXED) && __GCC_ATOMIC_INT_LOCK_FREE > 0
+#error "bad implementation"
 
 #   define HAVE_ATOMICS 1
 
@@ -89,6 +91,7 @@ static __inline__ int CRYPTO_GET_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
 }
 
 #  elif defined(__ICL) && defined(_WIN32)
+#error "bad implementation"
 #   define HAVE_ATOMICS 1
 
 typedef struct {
@@ -114,6 +117,7 @@ static __inline int CRYPTO_GET_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
 }
 
 #  elif defined(_MSC_VER) && _MSC_VER>=1200
+#error "bad implementation"
 
 #   define HAVE_ATOMICS 1
 
@@ -189,6 +193,7 @@ static __inline int CRYPTO_GET_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
  * means we need to implement a fallback.  This fallback uses locks.
  */
 # ifndef HAVE_ATOMICS
+#error "bad implementation"
 
 typedef struct {
     int val;
