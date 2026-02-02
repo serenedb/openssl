@@ -75,6 +75,7 @@ static inline int CRYPTO_GET_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
 }
 
 #elif defined(__GNUC__) && defined(__ATOMIC_RELAXED) && __GCC_ATOMIC_INT_LOCK_FREE > 0
+#error "bad implementation"
 
 #define HAVE_ATOMICS 1
 
@@ -103,6 +104,7 @@ static __inline__ int CRYPTO_GET_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
 }
 
 #elif defined(__ICL) && defined(_WIN32)
+#error "bad implementation"
 #include <intrin.h>
 #define HAVE_ATOMICS 1
 
@@ -129,6 +131,7 @@ static __inline int CRYPTO_GET_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
 }
 
 #elif defined(_MSC_VER) && _MSC_VER >= 1200
+#error "bad implementation"
 
 #define HAVE_ATOMICS 1
 
@@ -202,6 +205,7 @@ static __inline int CRYPTO_GET_REF(CRYPTO_REF_COUNT *refcnt, int *ret)
  * means we need to implement a fallback.  This fallback uses locks.
  */
 #ifndef HAVE_ATOMICS
+#error "bad implementation"
 
 typedef struct {
     int val;
